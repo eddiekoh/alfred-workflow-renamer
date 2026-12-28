@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>local.open-in-renamer</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<key>AF4C681B-CE81-46C7-9DC9-518D5A4BA088</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>F3891506-E8E1-47BA-B963-15995353A0D2</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtitle</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>E4695B53-1B77-4B99-AB11-21F0864D38E0</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>F3891506-E8E1-47BA-B963-15995353A0D2</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtitle</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>F3891506-E8E1-47BA-B963-15995353A0D2</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>237FA76E-ABD4-44CD-9011-A94541F1110C</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtitle</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string></string>
+	<key>description</key>
+	<string>Send files from Finder or Bloom to Renamer</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Open in Renamer</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>acceptsfiles</key>
+				<true/>
+				<key>acceptsmulti</key>
+				<integer>1</integer>
+				<key>acceptstext</key>
+				<false/>
+				<key>acceptsurls</key>
+				<false/>
+				<key>name</key>
+				<string>Add to Renamer</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.universalaction</string>
+			<key>uid</key>
+			<string>E4695B53-1B77-4B99-AB11-21F0864D38E0</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>{var:keyword}</string>
+				<key>subtext</key>
+				<string>Send the Finder or Bloom selection</string>
+				<key>text</key>
+				<string>Add to Renamer</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>AF4C681B-CE81-46C7-9DC9-518D5A4BA088</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>APP_ID="com.incrediblebee.Renamer"
+
+files=()
+add() {
+  files+=("$1")
+  echo "  [${#files[@]}] $1" &gt;&amp;2
+}
+
+# Universal Action passes files as arguments
+for f in "$@"; do
+  [ -e "$f" ] &amp;&amp; add "$f"
+done
+
+# Keyword passes none: read the selection from the front app
+if [ "${#files[@]}" -eq 0 ]; then
+  echo "Reading selection from front app..." &gt;&amp;2
+  selection=$(osascript &lt;&lt;'APPLESCRIPT'
+tell application "System Events" to set frontID to bundle identifier of first application process whose frontmost is true
+if frontID is "com.asiafu.Bloom" then
+	tell application "Bloom" to set picked to selection of front window
+else if frontID is "com.apple.finder" then
+	tell application "Finder" to set picked to selection as alias list
+else
+	error "Front app is not Finder or Bloom: " &amp; frontID
+end if
+set out to ""
+repeat with anItem in picked
+	set out to out &amp; POSIX path of anItem &amp; linefeed
+end repeat
+return out
+APPLESCRIPT
+  ) || { echo "Could not read selection. Check the Alfred debugger."; exit 0; }
+  while IFS= read -r path; do
+    [ -n "$path" ] &amp;&amp; add "$path"
+  done &lt;&lt;&lt; "$selection"
+fi
+
+if [ "${#files[@]}" -eq 0 ]; then
+  echo "Nothing selected."
+  exit 0
+fi
+
+echo "Sending ${#files[@]} item(s) to Renamer..." &gt;&amp;2
+if open -b "$APP_ID" "${files[@]}"; then
+  echo "Sent ${#files[@]} item(s) to Renamer"
+else
+  echo "Failed to open Renamer"
+fi
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>F3891506-E8E1-47BA-B963-15995353A0D2</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Renamer</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>237FA76E-ABD4-44CD-9011-A94541F1110C</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Universal Action: Add to Renamer. Keyword: sends the current Finder or Bloom selection.</string>
+	<key>uidata</key>
+	<dict>
+		<key>237FA76E-ABD4-44CD-9011-A94541F1110C</key>
+		<dict>
+			<key>xpos</key>
+			<integer>520</integer>
+			<key>ypos</key>
+			<integer>110</integer>
+		</dict>
+		<key>AF4C681B-CE81-46C7-9DC9-518D5A4BA088</key>
+		<dict>
+			<key>xpos</key>
+			<integer>40</integer>
+			<key>ypos</key>
+			<integer>180</integer>
+		</dict>
+		<key>E4695B53-1B77-4B99-AB11-21F0864D38E0</key>
+		<dict>
+			<key>xpos</key>
+			<integer>40</integer>
+			<key>ypos</key>
+			<integer>40</integer>
+		</dict>
+		<key>F3891506-E8E1-47BA-B963-15995353A0D2</key>
+		<dict>
+			<key>xpos</key>
+			<integer>300</integer>
+			<key>ypos</key>
+			<integer>110</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>renamer</string>
+				<key>placeholder</key>
+				<string>renamer</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string></string>
+			<key>label</key>
+			<string>Keyword</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>keyword</string>
+		</dict>
+	</array>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>
